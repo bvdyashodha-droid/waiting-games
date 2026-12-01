@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>රැඳී සිටින ඔබ වෙනුවෙන්</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Sinhala','Iskoola Pota','Nirmala UI',system-ui,sans-serif;background:#12324a;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;text-align:center}
+h1{font-size:1.7rem;margin-bottom:4px}
+.bar{display:flex;gap:16px;margin:12px 0;flex-wrap:wrap;justify-content:center}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,440px,58vh)}
+.card{aspect-ratio:1;border:0;border-radius:12px;background:#f4b740;color:#12324a;font-size:clamp(1.6rem,8vw,2.8rem);cursor:pointer;touch-action:manipulation}
+.card.open{background:#fff}
+.card.done{background:#8fe0a8}
+#msg{min-height:1.6em;margin:12px 0;font-size:1.1rem}
+#new{padding:12px 28px;font-size:1rem;border:0;border-radius:24px;background:#fff;color:#12324a;font-weight:700;cursor:pointer}
+header{width:min(100%,440px);padding:8px 0 10px;margin-bottom:10px;border-bottom:2px solid #f4b740}
+.for{font-size:1.15rem}
+.office{font-size:1.3rem;font-weight:700;color:#f4b740}
+section{width:100%;display:flex;flex-direction:column;align-items:center}
+[hidden]{display:none!important}
+p{margin:4px 0}
+.pick{width:min(100%,360px);margin-top:14px;padding:20px;font-family:inherit;font-size:1.25rem;font-weight:700;border:0;border-radius:16px;background:#fff;color:#12324a;cursor:pointer}
+#back{margin-bottom:10px;padding:8px 18px;font-family:inherit;border:1px solid #fff;border-radius:20px;background:none;color:#fff;cursor:pointer}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px,48vh);margin-top:10px}
+.msg{min-height:1.6em;margin:12px 0;font-size:1.1rem}
+.again,#new{padding:12px 28px;font-family:inherit;font-size:1rem;font-weight:700;border:0;border-radius:24px;background:#fff;color:#12324a;cursor:pointer}
+</style>
+</head>
+<body>
+<header><p class="for">රැඳී සිටින ඔබ වෙනුවෙන්</p><p class="office">රෙජිස්ට්‍රාර් අංශය - පාලින්දනුවර</p></header>
+<section id="menu">
+  <h1>ක්‍රීඩාවක් තෝරන්න</h1>
+  <button class="pick" data-go="memory">🍎 මතක ක්‍රීඩාව</button>
+  <button class="pick" data-go="ttt">❌ කතිර සහ බිංදු</button>
+  <button class="pick" data-go="slide">🔢 අංක පිළිවෙළට</button>
+  <button class="pick" data-go="pop">🎈 බැලූන් පුපුරවන්න</button>
+</section>
+<button id="back" hidden>⬅ මුල් පිටුවට</button>
+<section id="memory" hidden>
+<h1>මතක ක්‍රීඩාව</h1>
+<p>ඔබ රැඳී සිටීම ගැන ස්තූතියි! සමාන යුගල 8ම සොයන්න.</p>
+<div class="bar">
+  <span>වාර: <b id="moves">0</b></span>
+  <span>කාලය: තත්පර <b id="time">0</b></span>
+  <span>හොඳම වාර ගණන: <b id="best">-</b></span>
+</div>
+<div id="board"></div>
+<div id="msg" aria-live="polite"></div>
+<button id="new">නව ක්‍රීඩාවක්</button>
+</section>
+<section id="ttt" hidden>
+  <h1>කතිර සහ බිංදු</h1>
+  <p>ඔබ ❌, පරිගණකය ⭕. පේළියකට තුනක් යොදන්න.</p>
+  <div id="tBoard" class="grid3"></div>
+  <div id="tMsg" class="msg" aria-live="polite"></div>
+  <button class="again" id="tNew">නව ක්‍රීඩාවක්</button>
+</section>
+<section id="slide" hidden>
+  <h1>අංක පිළිවෙළට</h1>
+  <p>හිස් තැන අසල කොටු තට්ටු කර 1 සිට 8 දක්වා පිළිවෙළට සකසන්න.</p>
+  <p>වාර: <b id="sMoves">0</b></p>
+  <div id="sBoard" class="grid3"></div>
+  <div id="sMsg" class="msg" aria-live="polite"></div>
+  <button class="again" id="sNew">නව ක්‍රීඩාවක්</button>
+</section>
+<section id="pop" hidden>
+  <h1>බැලූන් පුපුරවන්න</h1>
+  <p>තත්පර 30ක් තුළ හැකි තරම් බැලූන් තට්ටු කරන්න.</p>
+  <p>ලකුණු: <b id="pScore">0</b> &nbsp; ඉතිරි තත්පර: <b id="pTime">30</b></p>
+  <div id="pBoard" class="grid3"></div>
+  <div id="pMsg" class="msg" aria-live="polite"></div>
+  <button class="again" id="pNew">ආරම්භ කරන්න</button>
+</section>
+<script>
+const icons=['🍎','🍌','🐘','🌸','⭐','🚗','⚽','🐠'];
+const $=id=>document.getElementById(id);
+let first,lock,moves,found,secs,timer,flipBack,idle,best=null;
+try{best=Number(localStorage.getItem('mm-best'))||null}catch(e){}
+
+function start(){
+  clearInterval(timer);clearTimeout(flipBack);timer=null;
+  first=null;lock=false;moves=found=secs=0;
+  $('moves').textContent=0;$('time').textContent=0;$('msg').textContent='';
+  $('best').textContent=best||'-';
+  const deck=[...icons,...icons];
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  $('board').innerHTML='';
+  deck.forEach(icon=>{
+    const c=document.createElement('button');
+    c.className='card';c.textContent='?';c.dataset.icon=icon;
+    c.onclick=()=>flip(c);
+    $('board').appendChild(c);
+  });
+}
+
+function flip(c){
+  if(lock||c.classList.contains('open')||c.classList.contains('done'))return;
+  if(!timer)timer=setInterval(()=>$('time').textContent=++secs,1000);
+  c.classList.add('open');c.textContent=c.dataset.icon;
+  if(!first){first=c;return}
+  $('moves').textContent=++moves;
+  const a=first;first=null;
+  if(a.dataset.icon===c.dataset.icon){
+    [a,c].forEach(x=>x.classList.replace('open','done'));
+    if(++found===icons.length)win();
+  }else{
+    lock=true;
+    flipBack=setTimeout(()=>{
+      [a,c].forEach(x=>{x.classList.remove('open');x.textContent='?'});
+      lock=false;
+    },800);
+  }
+}
+
+function win(){
+  clearInterval(timer);
+  if(!best||moves<best){best=moves;try{localStorage.setItem('mm-best',best)}catch(e){}}
+  $('best').textContent=best;
+  $('msg').textContent='🎉 ඉතා හොඳයි! ඔබ වාර '+moves+'කින්, තත්පර '+secs+'කින් අවසන් කළා.';
+}
+
+// Reset for the next customer after 60 seconds without a touch
+function wake(){clearTimeout(idle);idle=setTimeout(()=>show('menu'),60000)}
+document.addEventListener('pointerdown',wake);
+document.addEventListener('keydown',wake);
+$('new').onclick=start;
+
+function cells(id,tap){
+  $(id).innerHTML='';
+  return Array.from({length:9},(_,i)=>{
+    const c=document.createElement('button');
+    c.className='card';c.onclick=()=>tap(i);
+    $(id).appendChild(c);return c;
+  });
+}
+
+// Tic-tac-toe
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let tc,tb,tOver,tWait;
+const won=m=>lines.some(l=>l.every(i=>tb[i]===m));
+function tStart(){
+  clearTimeout(tWait);tb=Array(9).fill('');tOver=false;tWait=null;
+  tc=cells('tBoard',tPlay);$('tMsg').textContent='ඔබේ වාරය';
+}
+function put(i,m){tb[i]=m;tc[i].textContent=m==='X'?'❌':'⭕';tc[i].classList.add('open')}
+function tEnd(m){
+  let t=won(m)?(m==='X'?'🎉 ඔබ දිනුම්!':'පරිගණකය දිනුවා. නැවත උත්සාහ කරන්න!'):tb.every(Boolean)?'සම තරගයක්!':'';
+  if(t){tOver=true;$('tMsg').textContent=t}
+  return tOver;
+}
+function tPlay(i){
+  if(tOver||tWait||tb[i])return;
+  put(i,'X');if(tEnd('X'))return;
+  $('tMsg').textContent='පරිගණකයේ වාරය...';
+  tWait=setTimeout(()=>{
+    const free=tb.map((v,k)=>v?-1:k).filter(k=>k>=0);
+    const finish=m=>free.find(k=>{tb[k]=m;const w=won(m);tb[k]='';return w});
+    // win, else block, else random (so customers can still win)
+    const k=finish('O')??finish('X')??free[Math.floor(Math.random()*free.length)];
+    put(k,'O');tWait=null;
+    if(!tEnd('O'))$('tMsg').textContent='ඔබේ වාරය';
+  },500);
+}
+
+// Sliding number puzzle
+let sc,sb,sm,sOver;
+const near=(a,b)=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3))===1;
+const solved=()=>sb.every((v,i)=>v===(i+1)%9);
+function swap(i){const e=sb.indexOf(0);[sb[e],sb[i]]=[sb[i],sb[e]]}
+function sDraw(){
+  sb.forEach((v,i)=>{sc[i].textContent=v||'';sc[i].style.visibility=v?'visible':'hidden'});
+  $('sMoves').textContent=sm;
+}
+function sStart(){
+  sb=[1,2,3,4,5,6,7,8,0];sm=0;sOver=false;
+  do{for(let n=0;n<60;n++){
+    const e=sb.indexOf(0),opt=[...sb.keys()].filter(k=>near(k,e));
+    swap(opt[Math.floor(Math.random()*opt.length)]);
+  }}while(solved());
+  sc=cells('sBoard',i=>{
+    if(sOver||!near(i,sb.indexOf(0)))return;
+    swap(i);sm++;sDraw();
+    if(solved()){sOver=true;$('sMsg').textContent='🎉 ඉතා හොඳයි! වාර '+sm+'කින් අවසන් කළා.'}
+  });
+  $('sMsg').textContent='';sDraw();
+}
+
+// Balloon pop
+let pc,pAt,pScore,pLeft,pTick,pMove;
+function pStop(){clearInterval(pTick);clearInterval(pMove);pAt=-1}
+function pReset(){
+  pStop();pScore=0;pLeft=30;
+  pc=cells('pBoard',i=>{if(i===pAt){$('pScore').textContent=++pScore;pShow()}});
+  $('pScore').textContent=0;$('pTime').textContent=30;$('pMsg').textContent='';
+}
+function pShow(){
+  let n;do{n=Math.floor(Math.random()*9)}while(n===pAt);
+  pAt=n;pc.forEach((c,i)=>c.textContent=i===n?'🎈':'');
+}
+function pStart(){
+  pReset();pShow();
+  pMove=setInterval(pShow,900);
+  pTick=setInterval(()=>{
+    $('pTime').textContent=--pLeft;
+    if(!pLeft){pStop();pc.forEach(c=>c.textContent='');$('pMsg').textContent='🎉 කාලය අවසන්! ඔබේ ලකුණු: '+pScore}
+  },1000);
+}
+
+// Navigation
+const starts={memory:start,ttt:tStart,slide:sStart,pop:pReset};
+function show(name){
+  clearInterval(timer);clearTimeout(flipBack);clearTimeout(tWait);pStop();
+  ['menu',...Object.keys(starts)].forEach(id=>$(id).hidden=id!==name);
+  $('back').hidden=name==='menu';
+  if(starts[name])starts[name]();
+  scrollTo(0,0);
+}
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('back').onclick=()=>show('menu');
+$('tNew').onclick=tStart;$('sNew').onclick=sStart;$('pNew').onclick=pStart;
+show('menu');wake();
+</script>
+</body>
+</html>
