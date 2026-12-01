@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>රැඳී සිටින ඔබ වෙනුවෙන්</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans Sinhala','Iskoola Pota','Nirmala UI',system-ui,sans-serif;background:#12324a;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px;text-align:center}
+h1{font-size:1.7rem;margin-bottom:4px}
+.bar{display:flex;gap:16px;margin:12px 0;flex-wrap:wrap;justify-content:center}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,440px,58vh)}
+.card{aspect-ratio:1;border:0;border-radius:12px;background:#f4b740;color:#12324a;font-size:clamp(1.6rem,8vw,2.8rem);cursor:pointer;touch-action:manipulation}
+.card.open{background:#fff}
+.card.done{background:#8fe0a8}
+#msg{min-height:1.6em;margin:12px 0;font-size:1.1rem}
+#new{padding:12px 28px;font-size:1rem;border:0;border-radius:24px;background:#fff;color:#12324a;font-weight:700;cursor:pointer}
+header{width:min(100%,440px);padding:8px 0 10px;margin-bottom:10px;border-bottom:2px solid #f4b740}
+.for{font-size:1.15rem}
+.office{font-size:1.3rem;font-weight:700;color:#f4b740}
+section{width:100%;display:flex;flex-direction:column;align-items:center}
+[hidden]{display:none!important}
+p{margin:4px 0}
+.pick{width:min(100%,360px);margin-top:14px;padding:20px;font-family:inherit;font-size:1.25rem;font-weight:700;border:0;border-radius:16px;background:#fff;color:#12324a;cursor:pointer}
+#back{margin-bottom:10px;padding:8px 18px;font-family:inherit;border:1px solid #fff;border-radius:20px;background:none;color:#fff;cursor:pointer}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px,48vh);margin-top:10px}
+.msg{min-height:1.6em;margin:12px 0;font-size:1.1rem}
+.again,#new{padding:12px 28px;font-family:inherit;font-size:1rem;font-weight:700;border:0;border-radius:24px;background:#fff;color:#12324a;cursor:pointer}
+body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);background-size:400% 400%;animation:bg 16s ease infinite}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.sky i{position:absolute;bottom:-80px;width:var(--s);height:var(--s);border-radius:50%;background:rgba(255,255,255,.12);animation:rise var(--t) linear var(--d) infinite}
+@keyframes rise{to{transform:translateY(-120vh) rotate(360deg)}}
+.robot{width:110px;height:128px;flex:none;overflow:visible}
+.float{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.eye{animation:blink 3.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.beacon{animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.35}to{opacity:1}}
+.wave{transform-box:fill-box;transform-origin:50% 10%;animation:wave 1.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-20deg)}to{transform:rotate(-140deg)}}
+.shine{background:linear-gradient(90deg,#fff,#ffd166,#4dfbe0,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;line-height:1.5}
+@keyframes shine{to{background-position:-300% 0}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,440px);margin-top:10px}
+.tiles .pick{width:auto;margin:0;min-height:128px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;font-size:1.05rem;background:linear-gradient(135deg,var(--c));box-shadow:0 8px 20px rgba(0,0,0,.35);animation:enter .6s ease var(--d) backwards;transition:transform .15s}
+.pick:active{transform:scale(.95)}
+@keyframes enter{from{opacity:0;transform:translateY(30px) scale(.9)}}
+.ico{font-size:2.6rem;animation:bob 2s ease-in-out var(--d) infinite}
+.devbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid #4dfbe0;animation:pulse 2s infinite}
+.tiles+.devbtn{width:min(100%,440px);padding:14px;font-size:1.05rem}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(77,251,224,.6)}100%{box-shadow:0 0 0 14px rgba(77,251,224,0)}}
+.devcard{width:min(100%,400px);padding:18px 14px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);overflow-wrap:anywhere;animation:enter .6s ease backwards}
+.devcard .name{font-size:1.3rem;font-weight:700;color:#ffd166}
+.devcard a{color:#4dfbe0}
+.devcard img{width:200px;max-width:100%;margin-top:12px;border-radius:10px;image-rendering:pixelated}
+.hint{font-size:.85rem;opacity:.85}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i style="left:5%;--s:40px;--t:17s;--d:-3s"></i><i style="left:18%;--s:18px;--t:12s;--d:-8s"></i><i style="left:32%;--s:60px;--t:22s;--d:-15s"></i><i style="left:47%;--s:24px;--t:14s;--d:-1s"></i><i style="left:61%;--s:46px;--t:19s;--d:-11s"></i><i style="left:74%;--s:16px;--t:11s;--d:-6s"></i><i style="left:86%;--s:54px;--t:24s;--d:-19s"></i><i style="left:93%;--s:28px;--t:15s;--d:-9s"></i></div>
+<header><p class="for">රැඳී සිටින ඔබ වෙනුවෙන්</p><p class="office">රෙජිස්ට්‍රාර් අංශය - පාලින්දනුවර</p></header>
+<section id="menu">
+<svg class="robot" viewBox="0 0 120 140" aria-hidden="true">
+<g class="float">
+<line x1="60" y1="26" x2="60" y2="12" stroke="#cfe8ff" stroke-width="3"/><circle class="beacon" cx="60" cy="9" r="6" fill="#ff5d8f"/>
+<rect x="28" y="26" width="64" height="46" rx="14" fill="#cfe8ff"/><rect x="36" y="35" width="48" height="27" rx="10" fill="#0b1f33"/>
+<circle class="eye" cx="48" cy="47" r="5" fill="#4dfbe0"/><circle class="eye" cx="72" cy="47" r="5" fill="#4dfbe0"/>
+<path d="M51 55q9 5 18 0" stroke="#4dfbe0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="34" y="77" width="52" height="42" rx="12" fill="#8ec5ff"/><circle class="beacon" cx="60" cy="97" r="9" fill="#ffd166"/>
+<rect x="19" y="80" width="11" height="32" rx="5.5" fill="#cfe8ff"/><rect class="wave" x="90" y="80" width="11" height="32" rx="5.5" fill="#cfe8ff"/>
+<rect x="42" y="120" width="12" height="15" rx="4" fill="#cfe8ff"/><rect x="66" y="120" width="12" height="15" rx="4" fill="#cfe8ff"/>
+</g></svg>
+<h1 class="shine">ක්‍රීඩාවක් තෝරන්න</h1>
+<div class="tiles">
+<button class="pick" data-go="memory" style="--c:#ff7a59,#ff3d77;--d:0.0s"><span class="ico">🍎</span>මතක ක්‍රීඩාව</button>
+<button class="pick" data-go="ttt" style="--c:#6a7bff,#9b4dff;--d:0.12s"><span class="ico">❌</span>කතිර සහ බිංදු</button>
+<button class="pick" data-go="slide" style="--c:#00b894,#0984e3;--d:0.24s"><span class="ico">🔢</span>අංක පිළිවෙළට</button>
+<button class="pick" data-go="pop" style="--c:#f7a31c,#e8590c;--d:0.36s"><span class="ico">🎈</span>බැලූන් පුපුරවන්න</button>
+</div>
+<button class="pick devbtn" data-go="dev">🤖 Developer Details</button>
+</section>
+<section id="dev" hidden>
+<svg class="robot" viewBox="0 0 120 140" aria-hidden="true">
+<g class="float">
+<line x1="60" y1="26" x2="60" y2="12" stroke="#cfe8ff" stroke-width="3"/><circle class="beacon" cx="60" cy="9" r="6" fill="#ff5d8f"/>
+<rect x="28" y="26" width="64" height="46" rx="14" fill="#cfe8ff"/><rect x="36" y="35" width="48" height="27" rx="10" fill="#0b1f33"/>
+<circle class="eye" cx="48" cy="47" r="5" fill="#4dfbe0"/><circle class="eye" cx="72" cy="47" r="5" fill="#4dfbe0"/>
+<path d="M51 55q9 5 18 0" stroke="#4dfbe0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="34" y="77" width="52" height="42" rx="12" fill="#8ec5ff"/><circle class="beacon" cx="60" cy="97" r="9" fill="#ffd166"/>
+<rect x="19" y="80" width="11" height="32" rx="5.5" fill="#cfe8ff"/><rect class="wave" x="90" y="80" width="11" height="32" rx="5.5" fill="#cfe8ff"/>
+<rect x="42" y="120" width="12" height="15" rx="4" fill="#cfe8ff"/><rect x="66" y="120" width="12" height="15" rx="4" fill="#cfe8ff"/>
+</g></svg>
+<h1 class="shine">Developer Details</h1>
+<div class="devcard" lang="en">
+<p class="name">Yashodha N Jayawardana</p>
+<p>Development Officer</p>
+<p>Divisional Secretariat - Palindanuwara</p>
+<p><a href="mailto:bvdyashodha@gmail.com">bvdyashodha@gmail.com</a></p>
+<img src="data:image/png;base64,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" alt="QR code with developer contact details">
+<p class="hint">Scan to save contact</p>
+</div>
+</section>
+<button id="back" hidden>⬅ මුල් පිටුවට</button>
+<section id="memory" hidden>
+<h1>මතක ක්‍රීඩාව</h1>
+<p>ඔබ රැඳී සිටීම ගැන ස්තූතියි! සමාන යුගල 8ම සොයන්න.</p>
+<div class="bar">
+  <span>වාර: <b id="moves">0</b></span>
+  <span>කාලය: තත්පර <b id="time">0</b></span>
+  <span>හොඳම වාර ගණන: <b id="best">-</b></span>
+</div>
+<div id="board"></div>
+<div id="msg" aria-live="polite"></div>
+<button id="new">නව ක්‍රීඩාවක්</button>
+</section>
+<section id="ttt" hidden>
+  <h1>කතිර සහ බිංදු</h1>
+  <p>ඔබ ❌, පරිගණකය ⭕. පේළියකට තුනක් යොදන්න.</p>
+  <div id="tBoard" class="grid3"></div>
+  <div id="tMsg" class="msg" aria-live="polite"></div>
+  <button class="again" id="tNew">නව ක්‍රීඩාවක්</button>
+</section>
+<section id="slide" hidden>
+  <h1>අංක පිළිවෙළට</h1>
+  <p>හිස් තැන අසල කොටු තට්ටු කර 1 සිට 8 දක්වා පිළිවෙළට සකසන්න.</p>
+  <p>වාර: <b id="sMoves">0</b></p>
+  <div id="sBoard" class="grid3"></div>
+  <div id="sMsg" class="msg" aria-live="polite"></div>
+  <button class="again" id="sNew">නව ක්‍රීඩාවක්</button>
+</section>
+<section id="pop" hidden>
+  <h1>බැලූන් පුපුරවන්න</h1>
+  <p>තත්පර 30ක් තුළ හැකි තරම් බැලූන් තට්ටු කරන්න.</p>
+  <p>ලකුණු: <b id="pScore">0</b> &nbsp; ඉතිරි තත්පර: <b id="pTime">30</b></p>
+  <div id="pBoard" class="grid3"></div>
+  <div id="pMsg" class="msg" aria-live="polite"></div>
+  <button class="again" id="pNew">ආරම්භ කරන්න</button>
+</section>
+<script>
+const icons=['🍎','🍌','🐘','🌸','⭐','🚗','⚽','🐠'];
+const $=id=>document.getElementById(id);
+let first,lock,moves,found,secs,timer,flipBack,idle,best=null;
+try{best=Number(localStorage.getItem('mm-best'))||null}catch(e){}
+
+function start(){
+  clearInterval(timer);clearTimeout(flipBack);timer=null;
+  first=null;lock=false;moves=found=secs=0;
+  $('moves').textContent=0;$('time').textContent=0;$('msg').textContent='';
+  $('best').textContent=best||'-';
+  const deck=[...icons,...icons];
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  $('board').innerHTML='';
+  deck.forEach(icon=>{
+    const c=document.createElement('button');
+    c.className='card';c.textContent='?';c.dataset.icon=icon;
+    c.onclick=()=>flip(c);
+    $('board').appendChild(c);
+  });
+}
+
+function flip(c){
+  if(lock||c.classList.contains('open')||c.classList.contains('done'))return;
+  if(!timer)timer=setInterval(()=>$('time').textContent=++secs,1000);
+  c.classList.add('open');c.textContent=c.dataset.icon;
+  if(!first){first=c;return}
+  $('moves').textContent=++moves;
+  const a=first;first=null;
+  if(a.dataset.icon===c.dataset.icon){
+    [a,c].forEach(x=>x.classList.replace('open','done'));
+    if(++found===icons.length)win();
+  }else{
+    lock=true;
+    flipBack=setTimeout(()=>{
+      [a,c].forEach(x=>{x.classList.remove('open');x.textContent='?'});
+      lock=false;
+    },800);
+  }
+}
+
+function win(){
+  clearInterval(timer);
+  if(!best||moves<best){best=moves;try{localStorage.setItem('mm-best',best)}catch(e){}}
+  $('best').textContent=best;
+  $('msg').textContent='🎉 ඉතා හොඳයි! ඔබ වාර '+moves+'කින්, තත්පර '+secs+'කින් අවසන් කළා.';
+}
+
+// Reset for the next customer after 60 seconds without a touch
+function wake(){clearTimeout(idle);idle=setTimeout(()=>show('menu'),60000)}
+document.addEventListener('pointerdown',wake);
+document.addEventListener('keydown',wake);
+$('new').onclick=start;
+
+function cells(id,tap){
+  $(id).innerHTML='';
+  return Array.from({length:9},(_,i)=>{
+    const c=document.createElement('button');
+    c.className='card';c.onclick=()=>tap(i);
+    $(id).appendChild(c);return c;
+  });
+}
+
+// Tic-tac-toe
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let tc,tb,tOver,tWait;
+const won=m=>lines.some(l=>l.every(i=>tb[i]===m));
+function tStart(){
+  clearTimeout(tWait);tb=Array(9).fill('');tOver=false;tWait=null;
+  tc=cells('tBoard',tPlay);$('tMsg').textContent='ඔබේ වාරය';
+}
+function put(i,m){tb[i]=m;tc[i].textContent=m==='X'?'❌':'⭕';tc[i].classList.add('open')}
+function tEnd(m){
+  let t=won(m)?(m==='X'?'🎉 ඔබ දිනුම්!':'පරිගණකය දිනුවා. නැවත උත්සාහ කරන්න!'):tb.every(Boolean)?'සම තරගයක්!':'';
+  if(t){tOver=true;$('tMsg').textContent=t}
+  return tOver;
+}
+function tPlay(i){
+  if(tOver||tWait||tb[i])return;
+  put(i,'X');if(tEnd('X'))return;
+  $('tMsg').textContent='පරිගණකයේ වාරය...';
+  tWait=setTimeout(()=>{
+    const free=tb.map((v,k)=>v?-1:k).filter(k=>k>=0);
+    const finish=m=>free.find(k=>{tb[k]=m;const w=won(m);tb[k]='';return w});
+    // win, else block, else random (so customers can still win)
+    const k=finish('O')??finish('X')??free[Math.floor(Math.random()*free.length)];
+    put(k,'O');tWait=null;
+    if(!tEnd('O'))$('tMsg').textContent='ඔබේ වාරය';
+  },500);
+}
+
+// Sliding number puzzle
+let sc,sb,sm,sOver;
+const near=(a,b)=>Math.abs(a%3-b%3)+Math.abs(Math.floor(a/3)-Math.floor(b/3))===1;
+const solved=()=>sb.every((v,i)=>v===(i+1)%9);
+function swap(i){const e=sb.indexOf(0);[sb[e],sb[i]]=[sb[i],sb[e]]}
+function sDraw(){
+  sb.forEach((v,i)=>{sc[i].textContent=v||'';sc[i].style.visibility=v?'visible':'hidden'});
+  $('sMoves').textContent=sm;
+}
+function sStart(){
+  sb=[1,2,3,4,5,6,7,8,0];sm=0;sOver=false;
+  do{for(let n=0;n<60;n++){
+    const e=sb.indexOf(0),opt=[...sb.keys()].filter(k=>near(k,e));
+    swap(opt[Math.floor(Math.random()*opt.length)]);
+  }}while(solved());
+  sc=cells('sBoard',i=>{
+    if(sOver||!near(i,sb.indexOf(0)))return;
+    swap(i);sm++;sDraw();
+    if(solved()){sOver=true;$('sMsg').textContent='🎉 ඉතා හොඳයි! වාර '+sm+'කින් අවසන් කළා.'}
+  });
+  $('sMsg').textContent='';sDraw();
+}
+
+// Balloon pop
+let pc,pAt,pScore,pLeft,pTick,pMove;
+function pStop(){clearInterval(pTick);clearInterval(pMove);pAt=-1}
+function pReset(){
+  pStop();pScore=0;pLeft=30;
+  pc=cells('pBoard',i=>{if(i===pAt){$('pScore').textContent=++pScore;pShow()}});
+  $('pScore').textContent=0;$('pTime').textContent=30;$('pMsg').textContent='';
+}
+function pShow(){
+  let n;do{n=Math.floor(Math.random()*9)}while(n===pAt);
+  pAt=n;pc.forEach((c,i)=>c.textContent=i===n?'🎈':'');
+}
+function pStart(){
+  pReset();pShow();
+  pMove=setInterval(pShow,900);
+  pTick=setInterval(()=>{
+    $('pTime').textContent=--pLeft;
+    if(!pLeft){pStop();pc.forEach(c=>c.textContent='');$('pMsg').textContent='🎉 කාලය අවසන්! ඔබේ ලකුණු: '+pScore}
+  },1000);
+}
+
+// Navigation
+const starts={memory:start,ttt:tStart,slide:sStart,pop:pReset,dev:null};
+function show(name){
+  clearInterval(timer);clearTimeout(flipBack);clearTimeout(tWait);pStop();
+  ['menu',...Object.keys(starts)].forEach(id=>$(id).hidden=id!==name);
+  $('back').hidden=name==='menu';
+  if(starts[name])starts[name]();
+  scrollTo(0,0);
+}
+document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>show(b.dataset.go));
+$('back').onclick=()=>show('menu');
+$('tNew').onclick=tStart;$('sNew').onclick=sStart;$('pNew').onclick=pStart;
+show('menu');wake();
+</script>
+</body>
+</html>
