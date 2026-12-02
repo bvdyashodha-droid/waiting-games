@@ -56,11 +56,16 @@ body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);backgrou
 .devcard img{width:200px;max-width:100%;margin-top:12px;border-radius:10px;image-rendering:pixelated}
 .hint{font-size:.85rem;opacity:.85}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.qp{font-size:1rem;opacity:.9;margin-top:8px}
+.qq{width:min(100%,420px);min-height:3.4em;margin:10px 0;padding:12px;border-radius:14px;background:rgba(255,255,255,.14);font-size:1.2rem;font-weight:700;line-height:1.5}
+.qo{display:flex;flex-direction:column;gap:10px;width:min(100%,420px)}
+.opt{padding:14px;font-family:inherit;font-size:1.05rem;border:0;border-radius:14px;background:#fff;color:#12324a;cursor:pointer;touch-action:manipulation}
+.opt.good{background:#8fe0a8}.opt.bad{background:#ff8a8a}
 </style>
 </head>
 <body>
 <div class="sky" aria-hidden="true"><i style="left:5%;--s:40px;--t:17s;--d:-3s"></i><i style="left:18%;--s:18px;--t:12s;--d:-8s"></i><i style="left:32%;--s:60px;--t:22s;--d:-15s"></i><i style="left:47%;--s:24px;--t:14s;--d:-1s"></i><i style="left:61%;--s:46px;--t:19s;--d:-11s"></i><i style="left:74%;--s:16px;--t:11s;--d:-6s"></i><i style="left:86%;--s:54px;--t:24s;--d:-19s"></i><i style="left:93%;--s:28px;--t:15s;--d:-9s"></i></div>
-<header><p class="for">රැඳී සිටින ඔබ වෙනුවෙන්</p><p class="office">රෙජිස්ට්‍රාර් අංශය</p><p class="office">ප්‍රාදේශීය ලේකම් කාර්යාලය- පාලින්දනුවර</p></header>
+<header><p class="for">රැඳී සිටින ඔබ වෙනුවෙන්</p><p class="office">රෙජිස්ට්‍රාර් අංශය - පාලින්දනුවර</p></header>
 <section id="menu">
 <svg class="robot" viewBox="0 0 120 140" aria-hidden="true">
 <g class="float">
@@ -78,8 +83,10 @@ body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);backgrou
 <button class="pick" data-go="ttt" style="--c:#6a7bff,#9b4dff;--d:0.12s"><span class="ico">❌</span>කතිර සහ බිංදු</button>
 <button class="pick" data-go="slide" style="--c:#00b894,#0984e3;--d:0.24s"><span class="ico">🔢</span>අංක පිළිවෙළට</button>
 <button class="pick" data-go="pop" style="--c:#f7a31c,#e8590c;--d:0.36s"><span class="ico">🎈</span>බැලූන් පුපුරවන්න</button>
+<button class="pick" data-go="q1" style="--c:#e63946,#f4a261;--d:.48s"><span class="ico">🐘</span>ශ්‍රී ලංකා දැනුම</button>
+<button class="pick" data-go="q2" style="--c:#2a9d8f,#264de4;--d:.6s"><span class="ico">🌍</span>ලෝක දැනුම</button>
 </div>
-<button class="pick devbtn" data-go="dev">🤖</button>
+<button class="pick devbtn" data-go="dev">🤖 Developer Details</button>
 </section>
 <section id="dev" hidden>
 <svg class="robot" viewBox="0 0 120 140" aria-hidden="true">
@@ -102,7 +109,7 @@ body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);backgrou
 <p class="hint">Scan to save contact</p>
 </div>
 </section>
-<button id="back" hidden>⬅ Home</button>
+<button id="back" hidden>⬅ මුල් පිටුවට</button>
 <section id="memory" hidden>
 <h1>මතක ක්‍රීඩාව</h1>
 <p>ඔබ රැඳී සිටීම ගැන ස්තූතියි! සමාන යුගල 8ම සොයන්න.</p>
@@ -113,14 +120,14 @@ body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);backgrou
 </div>
 <div id="board"></div>
 <div id="msg" aria-live="polite"></div>
-<button id="new">Start New Game</button>
+<button id="new">නව ක්‍රීඩාවක්</button>
 </section>
 <section id="ttt" hidden>
   <h1>කතිර සහ බිංදු</h1>
   <p>ඔබ ❌, පරිගණකය ⭕. පේළියකට තුනක් යොදන්න.</p>
   <div id="tBoard" class="grid3"></div>
   <div id="tMsg" class="msg" aria-live="polite"></div>
-  <button class="again" id="tNew">Start New Game</button>
+  <button class="again" id="tNew">නව ක්‍රීඩාවක්</button>
 </section>
 <section id="slide" hidden>
   <h1>අංක පිළිවෙළට</h1>
@@ -128,7 +135,7 @@ body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);backgrou
   <p>වාර: <b id="sMoves">0</b></p>
   <div id="sBoard" class="grid3"></div>
   <div id="sMsg" class="msg" aria-live="polite"></div>
-  <button class="again" id="sNew">Start New Game</button>
+  <button class="again" id="sNew">නව ක්‍රීඩාවක්</button>
 </section>
 <section id="pop" hidden>
   <h1>බැලූන් පුපුරවන්න</h1>
@@ -136,7 +143,25 @@ body{background:linear-gradient(-45deg,#0b1f33,#243b8f,#5b2a86,#0f6b78);backgrou
   <p>ලකුණු: <b id="pScore">0</b> &nbsp; ඉතිරි තත්පර: <b id="pTime">30</b></p>
   <div id="pBoard" class="grid3"></div>
   <div id="pMsg" class="msg" aria-live="polite"></div>
-  <button class="again" id="pNew">Start</button>
+  <button class="again" id="pNew">ආරම්භ කරන්න</button>
+</section>
+<section id="q1" hidden>
+  <h1>ශ්‍රී ලංකා දැනුම මිනුම</h1>
+  <p>ප්‍රශ්න 10කට නිවැරදි පිළිතුර තෝරන්න.</p>
+  <p class="qp"></p>
+  <div class="qq"></div>
+  <div class="qo"></div>
+  <div class="msg qm" aria-live="polite"></div>
+  <button class="again qn">නව තරගයක්</button>
+</section>
+<section id="q2" hidden>
+  <h1>ලෝක දැනුම මිනුම</h1>
+  <p>ප්‍රශ්න 10කට නිවැරදි පිළිතුර තෝරන්න.</p>
+  <p class="qp"></p>
+  <div class="qq"></div>
+  <div class="qo"></div>
+  <div class="msg qm" aria-live="polite"></div>
+  <button class="again qn">නව තරගයක්</button>
 </section>
 <script>
 const icons=['🍎','🍌','🐘','🌸','⭐','🚗','⚽','🐠'];
@@ -276,10 +301,45 @@ function pStart(){
   },1000);
 }
 
+// General knowledge quizzes
+const QZ={"q1": {"data": [["ශ්‍රී ලංකාවේ දිගම ගඟ කුමක්ද?", "මහවැලි ගඟ", "කළු ගඟ", "කැලණි ගඟ", "ගිං ගඟ"], ["ශ්‍රී ලංකාවේ උසම කන්ද කුමක්ද?", "පිදුරුතලාගල", "ශ්‍රී පාදය", "කිරිගල්පොත්ත", "නකල්ස්"], ["ශ්‍රී ලංකාවේ ජාතික මල කුමක්ද?", "නීල මහනෙල්", "නෙළුම්", "ඉඹුල්", "සපත්තු මල"], ["ශ්‍රී ලංකාවේ ජාතික ක්‍රීඩාව කුමක්ද?", "වොලිබෝල්", "ක්‍රිකට්", "එල්ලේ", "රග්බි"], ["ශ්‍රී ලංකාවට ස්වාධීනත්වය ලැබුණු වර්ෂය කුමක්ද?", "1948", "1931", "1972", "1956"], ["ශ්‍රී ලංකාවේ ජාතික ගස කුමක්ද?", "නා ගස", "බෝ ගහ", "කොස් ගස", "පොල් ගස"], ["සීගිරිය ඉදිකළ රජු කවුද?", "කාශ්‍යප රජ", "දුටුගැමුණු රජ", "පරාක්‍රමබාහු රජ", "වලගම්බා රජ"], ["ශ්‍රී ලංකාවේ පළමු විධායක ජනාධිපති කවුද?", "ජේ. ආර්. ජයවර්ධන", "ආර්. ප්‍රේමදාස", "ඩී. බී. විජේතුංග", "සිරිමාවෝ බණ්ඩාරනායක"], ["ශ්‍රී ලංකාවේ පළමු අගමැති කවුද?", "ඩී. එස්. සේනානායක", "එස්. ඩබ්ලිව්. ආර්. ඩී. බණ්ඩාරනායක", "ඩඩ්ලි සේනානායක", "ජෝන් කොතලාවල"], ["ශ්‍රී ලංකාවේ දිස්ත්‍රික්ක ගණන කීයද?", "25", "9", "22", "28"]]}, "q2": {"data": [["සූර්යයාට ආසන්නතම ග්‍රහයා කුමක්ද?", "බුධ", "සිකුරු", "පෘථිවිය", "අඟහරු"], ["ලොව විශාලතම සාගරය කුමක්ද?", "පැසිෆික් සාගරය", "අත්ලාන්තික් සාගරය", "ඉන්දියානු සාගරය", "ආක්ටික් සාගරය"], ["වැඩිහිටි මිනිසෙකුගේ ඇටකටු ගණන කීයද?", "206", "150", "300", "108"], ["ජලයේ රසායනික සූත්‍රය කුමක්ද?", "H₂O", "CO₂", "O₂", "NaCl"], ["ලොව උසම කන්ද කුමක්ද?", "එවරස්ට් කන්ද", "කේ2", "කිලිමන්ජාරෝ", "මොන්බ්ලාන්"], ["ලොව විශාලතම ගොඩබිම් සත්වයා කවුද?", "අප්‍රිකානු අලියා", "ජිරාෆ්", "කඳුළු හිපෝ", "සුදු රයිනෝ"], ["ජපානයේ අගනුවර කුමක්ද?", "ටෝකියෝ", "බීජිං", "සෝල්", "ඕසාකා"], ["ශාක ආහාර සාදාගන්නා ක්‍රියාවලිය කුමක්ද?", "ප්‍රභාසංශ්ලේෂණය", "ශ්වසනය", "උත්ස්වේදනය", "පරාගනය"], ["ඔලිම්පික් ලාංඡනයේ ඇති වළලු ගණන කීයද?", "5", "4", "6", "7"], ["ගුවන් යානය සොයාගත්තේ කවුද?", "රයිට් සහෝදරයෝ", "තෝමස් එඩිසන්", "ග්‍රැහැම් බෙල්", "අයිසැක් නිවුටන්"]]}};
+let qK,qD,qI,qS,qLock,qWait;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function qStart(key){
+  clearTimeout(qWait);qK=key;qD=shuf(QZ[key].data.slice());qI=0;qS=0;qLock=false;qDraw();
+}
+function qDraw(){
+  const sec=$(qK),it=qD[qI];
+  sec.querySelector('.qp').textContent='ප්‍රශ්නය '+(qI+1)+' / '+qD.length+'   |   ලකුණු: '+qS;
+  sec.querySelector('.qq').textContent=it[0];
+  sec.querySelector('.qm').textContent='';
+  const box=sec.querySelector('.qo');box.innerHTML='';
+  shuf(it.slice(1)).forEach(t=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=t;
+    b.onclick=()=>qPick(b,t,it[1]);box.appendChild(b);
+  });
+}
+function qPick(b,t,right){
+  if(qLock)return;qLock=true;
+  const sec=$(qK);
+  if(t===right){qS++;b.classList.add('good')}
+  else{b.classList.add('bad');sec.querySelectorAll('.opt').forEach(o=>{if(o.textContent===right)o.classList.add('good')})}
+  qWait=setTimeout(()=>{
+    qLock=false;qI++;
+    if(qI<qD.length)return qDraw();
+    const m=qS>=9?'විශිෂ්ටයි! 🏆':qS>=6?'ඉතා හොඳයි! 👏':'තවත් උත්සාහ කරන්න 💪';
+    sec.querySelector('.qp').textContent='තරගය අවසන්!';
+    sec.querySelector('.qq').textContent='ඔබේ ලකුණු: '+qS+' / '+qD.length;
+    sec.querySelector('.qo').innerHTML='';
+    sec.querySelector('.qm').textContent=m;
+  },1300);
+}
+document.querySelectorAll('.qn').forEach(b=>b.onclick=()=>qStart(qK));
+
 // Navigation
-const starts={memory:start,ttt:tStart,slide:sStart,pop:pReset,dev:null};
+const starts={memory:start,ttt:tStart,slide:sStart,pop:pReset,dev:null,q1:()=>qStart("q1"),q2:()=>qStart("q2")};
 function show(name){
-  clearInterval(timer);clearTimeout(flipBack);clearTimeout(tWait);pStop();
+  clearInterval(timer);clearTimeout(flipBack);clearTimeout(tWait);clearTimeout(qWait);pStop();
   ['menu',...Object.keys(starts)].forEach(id=>$(id).hidden=id!==name);
   $('back').hidden=name==='menu';
   if(starts[name])starts[name]();
